@@ -108,6 +108,17 @@ jobs:
         working-directory: frontend
       - run: pnpm run build
         working-directory: frontend
+      - uses: actions/setup-node@v6
+        if: ${{ hashFiles('infinite-canvas/pnpm-lock.yaml') != '' }}
+        with:
+          node-version: '24'
+      - name: Build embedded Infinite Canvas
+        if: ${{ hashFiles('infinite-canvas/pnpm-lock.yaml') != '' }}
+        working-directory: infinite-canvas
+        run: |
+          npx --yes pnpm@12.6.0 install --frozen-lockfile
+          npx --yes pnpm@12.6.0 run build:web
+          test -s ../backend/internal/web/dist/infinite-canvas/index.html
       - uses: actions/upload-artifact@v7
         with:
           name: frontend-dist

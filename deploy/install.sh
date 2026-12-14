@@ -31,7 +31,11 @@ CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
 # Configuration
-GITHUB_REPO="Wei-Shaw/sub2api"
+GITHUB_REPO="${SUB2API_GITHUB_REPO:-Wei-Shaw/sub2api}"
+if [[ ! "$GITHUB_REPO" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$ ]]; then
+    echo 'SUB2API_GITHUB_REPO must be in OWNER/REPOSITORY format.' >&2
+    exit 1
+fi
 INSTALL_DIR="/opt/sub2api"
 SERVICE_NAME="sub2api"
 SERVICE_USER="sub2api"

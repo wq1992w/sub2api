@@ -1,4 +1,4 @@
-.PHONY: build build-backend build-frontend test test-backend test-frontend test-frontend-critical
+.PHONY: build build-backend build-frontend build-canvas build-embedded test test-backend test-frontend test-frontend-critical
 
 FRONTEND_CRITICAL_VITEST := \
 	src/i18n/__tests__/localeKeyCompleteness.spec.ts \
@@ -43,6 +43,12 @@ build-backend:
 # 编译前端（需要已安装依赖）
 build-frontend:
 	@pnpm --dir frontend run build
+
+build-canvas: build-frontend
+	@pnpm --dir infinite-canvas run build:web
+
+build-embedded: build-canvas
+	@$(MAKE) -C backend build GO_BUILD_FLAGS=-tags=embed
 
 # 运行测试（后端 + 前端）
 test: test-backend test-frontend

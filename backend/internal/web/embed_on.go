@@ -85,8 +85,12 @@ func (s *FrontendServer) InvalidateCache() {
 
 // Middleware returns the Gin middleware handler
 func (s *FrontendServer) Middleware() gin.HandlerFunc {
+	canvas := embeddedCanvas()
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
+		if canvas.serve(c) {
+			return
+		}
 
 		// Skip API routes
 		if shouldBypassEmbeddedFrontend(path) {
@@ -314,9 +318,13 @@ func ServeEmbeddedFrontend() gin.HandlerFunc {
 	}
 	fileServer := http.FileServer(http.FS(distFS))
 	overrideDir := filepath.Join("data", "public")
+	canvas := embeddedCanvas()
 
 	return func(c *gin.Context) {
 		path := c.Request.URL.Path
+		if canvas.serve(c) {
+			return
+		}
 
 		if shouldBypassEmbeddedFrontend(path) {
 			c.Next()

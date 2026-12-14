@@ -12,16 +12,21 @@ const updateCacheKey = "update:latest"
 
 type updateCache struct {
 	rdb *redis.Client
+	key string
 }
 
 func NewUpdateCache(rdb *redis.Client) service.UpdateCache {
-	return &updateCache{rdb: rdb}
+	key := updateCacheKey
+	if repo := service.UpdateReleaseRepository(); repo != "Wei-Shaw/sub2api" {
+		key += ":" + repo
+	}
+	return &updateCache{rdb: rdb, key: key}
 }
 
 func (c *updateCache) GetUpdateInfo(ctx context.Context) (string, error) {
-	return c.rdb.Get(ctx, updateCacheKey).Result()
+	return c.rdb.Get(ctx, c.key).Result()
 }
 
 func (c *updateCache) SetUpdateInfo(ctx context.Context, data string, ttl time.Duration) error {
-	return c.rdb.Set(ctx, updateCacheKey, data, ttl).Err()
+	return c.rdb.Set(ctx, c.key, data, ttl).Err()
 }

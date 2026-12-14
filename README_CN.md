@@ -270,6 +270,22 @@ fast_mode = true
 curl -sSL https://raw.githubusercontent.com/Wei-Shaw/sub2api/main/deploy/install.sh | sudo bash
 ```
 
+#### 含无限画布的集成版
+
+集成版把去广告的无限画布 Web 工作台打包进 Sub2API 二进制，由同一 systemd 服务提供 `/infinite-canvas/`。发布集成版后，把下面的仓库名和分支改成实际发布来源，再执行原来的一键安装流程。
+
+```bash
+repo=你的组织/你的仓库
+branch=main
+curl -fsSL "https://raw.githubusercontent.com/${repo}/${branch}/deploy/install.sh" | sudo env SUB2API_GITHUB_REPO="$repo" bash
+```
+
+已有的一键安装实例可将末尾改为 `bash -s -- upgrade`。GitHub Actions 需发布含 Linux 二进制及校验和的完整 Release。上游官方安装命令下载的是官方发布包。
+
+安装后可从 Sub2API 顶栏打开 **无限画布**。首次使用时，从 Sub2API 的「API 密钥」创建适用于目标模型的密钥，粘贴到画布的「设置 → 渠道」。默认服务地址为当前站点。作品和画布配置保存在当前浏览器。集成版可执行内置模型调用脚本，第三方插件及自定义 JavaScript 调用脚本仅适用于独立版。
+
+从源码打包时，依次安装两个前端目录的锁定依赖，再运行 `make build-embedded`。发布工作流会自动执行两套前端构建及二进制打包，部署机器继续通过安装脚本获取成品。
+
 脚本会自动：
 1. 检测系统架构
 2. 下载最新版本
